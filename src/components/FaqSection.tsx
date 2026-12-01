@@ -4,16 +4,22 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { FAQS } from "@/data/faqs";
+import { FAQS, type FaqItem } from "@/data/faqs";
 
-const FaqColumn = ({ start, end }: { start: number; end: number }) => (
+interface FaqSectionProps {
+  items?: FaqItem[];
+  title?: string;
+  description?: string;
+}
+
+const FaqColumn = ({ items }: { items: FaqItem[] }) => (
   <Accordion type="multiple" className="w-full">
-    {FAQS.slice(start, end).map((faq, offset) => {
-      const index = start + offset + 1;
+    {items.map((faq, index) => {
+      const value = `faq-${index}-${faq.question.slice(0, 24).replace(/[^a-z0-9]+/gi, "-").toLowerCase()}`;
       return (
-        <AccordionItem id={`faq-${index}`} key={faq.question} value={`faq-${index}`} className="scroll-mt-28">
+        <AccordionItem id={value} key={faq.question} value={value} className="scroll-mt-28">
           <AccordionTrigger className="text-left text-base leading-snug">
-            {faq.question}
+            <h3 className="text-base font-semibold leading-snug">{faq.question}</h3>
           </AccordionTrigger>
           <AccordionContent className="text-sm leading-relaxed text-muted-foreground">
             {faq.answer}
@@ -24,21 +30,29 @@ const FaqColumn = ({ start, end }: { start: number; end: number }) => (
   </Accordion>
 );
 
-const FaqSection = () => (
-  <section id="faqs" className="section-padding border-t bg-muted/30" aria-labelledby="faq-heading">
-    <div className="container">
-      <div className="mx-auto mb-8 max-w-2xl text-center">
-        <p className="mb-2 text-sm font-semibold uppercase tracking-wider text-accent">Helpful answers</p>
-        <h2 id="faq-heading" className="text-3xl font-semibold tracking-tight">Frequently Asked Questions</h2>
-        <p className="mt-3 text-muted-foreground">Twenty concise answers about browsing, contact, privacy, safety, and listing updates.</p>
+const FaqSection = ({
+  items = FAQS,
+  title = "Frequently Asked Questions",
+  description = "Concise answers about browsing, contact, privacy, safety, and listing updates.",
+}: FaqSectionProps) => {
+  const midpoint = Math.ceil(items.length / 2);
+
+  return (
+    <section id="faqs" className="section-padding border-t bg-muted/30" aria-labelledby="faq-heading">
+      <div className="container">
+        <div className="mx-auto mb-8 max-w-2xl text-center">
+          <p className="mb-2 text-sm font-semibold uppercase tracking-wider text-accent">Helpful answers</p>
+          <h2 id="faq-heading" className="text-3xl font-semibold tracking-tight">{title}</h2>
+          <p className="mt-3 text-muted-foreground">{description}</p>
+        </div>
+        <div className="grid gap-x-10 lg:grid-cols-2">
+          <FaqColumn items={items.slice(0, midpoint)} />
+          <FaqColumn items={items.slice(midpoint)} />
+        </div>
       </div>
-      <div className="grid gap-x-10 lg:grid-cols-2">
-        <FaqColumn start={0} end={10} />
-        <FaqColumn start={10} end={20} />
-      </div>
-    </div>
-  </section>
-);
+    </section>
+  );
+};
 
 export default FaqSection;
 
